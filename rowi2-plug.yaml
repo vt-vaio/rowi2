@@ -99,10 +99,12 @@ esp32_improv:
   wifi_timeout: 5min
   on_state:
     - lambda: |-
+        const bool was_awaiting = id(improv_awaiting_authorization);
         id(improv_awaiting_authorization) = (state == improv::STATE_AWAITING_AUTHORIZATION);
         // Authorized by a press that started before Improv was awaiting authorization:
-        // that press must not toggle the relay either.
-        if (state == improv::STATE_AUTHORIZED && id(center_button).state) {
+        // that press must not toggle the relay either. Only for AWAITING -> AUTHORIZED;
+        // Improv also returns to AUTHORIZED from PROVISIONING (e.g. a failed attempt).
+        if (state == improv::STATE_AUTHORIZED && was_awaiting && id(center_button).state) {
           id(improv_authorizing_press) = true;
         }
   on_start:

@@ -37,7 +37,7 @@ The RGB LED on the Rowi2 device indicates the current state:
 
 | State                                  | Color / Effect           | Description                                      |
 |----------------------------------------|--------------------------|--------------------------------------------------|
-| **Improv BLE (Onboarding)**            | Aqua, Fast Pulse         | Device is in onboarding mode                     |
+| **Improv BLE (Onboarding)**            | Aqua, Fast Pulse         | Device is in onboarding mode (see notes)         |
 | **Initialization (WiFi connected)**    | Solid White              | Device is initializing, WiFi connected           |
 | **Initialization (WiFi not connected)**| Magenta, Slow Pulse      | Device is initializing, WiFi not connected       |
 | **No Home Assistant Connection**       | Red, Asymmetrical Pulse  | Lost connection to Home Assistant                |
@@ -48,7 +48,10 @@ The RGB LED on the Rowi2 device indicates the current state:
 
 **Notes:**
 - The LED updates automatically based on device state.
+- A short press of the button toggles the relay.
 - Factory reset is triggered by holding the button for more than 10 seconds.
+- Onboarding mode starts right away when the device has no WiFi credentials (first power-up or after a factory reset), and after WiFi has been unavailable for 5 minutes. It stops once WiFi is connected. The device restarts after 15 minutes without a Home Assistant connection; onboarding resumes right away after the restart if it has no credentials, or after another 5 minutes if it does. If you compiled your own firmware with `ssid`/`password` set, a factory reset doesn't remove those credentials, so onboarding then only starts after that network has been unreachable for 5 minutes.
+- In onboarding mode, the first button press authorizes onboarding and doesn't toggle the relay. Further presses toggle the relay as usual. The authorization lasts 1 minute; after that, the next press authorizes onboarding again.
 
 ---
 
