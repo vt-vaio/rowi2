@@ -1,11 +1,12 @@
 # Onboarding with Improv-BLE
 
-After initial power-up or a factory reset, the device will enter onboarding mode for 10 minutes.
+After initial power-up or a factory reset, the device enters onboarding mode (LED pulses aqua) and stays in it until it has been connected to WiFi. The device restarts every 15 minutes until Home Assistant has connected to it, and goes straight back into onboarding mode if it has no WiFi yet; if a restart interrupts the setup, just start it again.
 
 ## How to Onboard
 
 > **Note:**
 > - If your device has already been onboarded before, go to **Settings → Devices & Services → ESPHome** in Home Assistant and delete the device from the list before starting the onboarding process again.
+> - When the app asks you to authorize the device, press the device button once. This press doesn't toggle the relay.
 > - The **Improv via BLE** option may also appear in Home Assistant if you are running Bluetooth proxies, but using the web interface to onboard the device will most likely fail.
 
 1. **Open the Home Assistant Companion App**
@@ -56,7 +57,7 @@ After initial power-up or a factory reset, the device will enter onboarding mode
 - Ensure Bluetooth is enabled on your mobile device.
 - Make sure the device is powered and in onboarding mode (after initial power-up or factory reset).
 - If the device is not discovered, try restarting the device or the Home Assistant app.
-- If onboarding mode times out, power cycle or factory reset the device to re-enter onboarding mode.
+- If the device was onboarded before but can't reach its WiFi anymore (e.g. new router or WiFi password), factory reset it to re-enter onboarding mode. It doesn't enter onboarding mode on its own while it has WiFi credentials.
 
 
 

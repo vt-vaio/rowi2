@@ -15,6 +15,9 @@ binary_sensor:
       - invert:
       - delayed_on: 10ms # Debounce delay
     on_press:
+      # Remember whether this press authorizes Improv BLE. Improv only acts on the
+      # press in its next loop, so here its state is still "awaiting authorization".
+      - lambda: id(improv_authorizing_press) = id(improv_awaiting_authorization);
       - script.execute: control_leds
 
     on_multi_click:
@@ -23,7 +26,9 @@ binary_sensor:
           - OFF for at least 0.1s
         then:
           - lambda: |-
-              if (!id(improv_ble_in_progress)) {
+              // Don't toggle the relay with the press that authorizes Improv BLE.
+              // Any other press does, even while Improv is running (e.g. during a WiFi outage).
+              if (!id(improv_authorizing_press)) {
                 id(relay).toggle();
               }
       - timing:
@@ -212,3 +217,14 @@ script:
           brightness: 100%
           effect: "Very Fast Pulse"
 
+globals:
+  # Whether Improv BLE is waiting for the center button to authorize it (set by esp32_improv in rowi2-plug.yaml)
+  - id: improv_awaiting_authorization
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # Whether the current center button press is the one that authorizes Improv BLE (it then doesn't toggle the relay)
+  - id: improv_authorizing_press
+    type: bool
+    restore_value: no
+    initial_value: 'false'
