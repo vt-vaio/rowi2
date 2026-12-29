@@ -57,7 +57,7 @@ After initial power-up or a factory reset, the device enters onboarding mode (LE
 - Ensure Bluetooth is enabled on your mobile device.
 - Make sure the device is powered and in onboarding mode (after initial power-up or factory reset).
 - If the device is not discovered, try restarting the device or the Home Assistant app.
-- If the device was onboarded before but can't reach its WiFi anymore, it enters onboarding mode on its own after 5 minutes without WiFi, until it restarts 15 minutes after it last had a Home Assistant connection (it enters onboarding mode again 5 minutes after the restart). Otherwise, factory reset it to re-enter onboarding mode.
+- If the device was onboarded before but can't reach its WiFi anymore (e.g. new router or WiFi password), factory reset it to re-enter onboarding mode. It doesn't enter onboarding mode on its own while it has WiFi credentials.
 
 
 

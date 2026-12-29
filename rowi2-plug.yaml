@@ -92,11 +92,13 @@ esp32_ble:
 esp32_improv:
   id: improv_component
   authorizer: improv_authorizer
-  # On a provisioned device, only start Improv after a longer WiFi outage, so e.g. a
-  # router reboot doesn't trigger it. Without saved credentials (e.g. after a factory
-  # reset) it starts right away at boot regardless. wifi's 15min reboot_timeout leaves
-  # a ~10min window to re-provision (e.g. after moving the plug to another network).
-  wifi_timeout: 5min
+  # Improv only runs when the device has no saved WiFi credentials (first boot or after a
+  # factory reset); then it starts right away at boot regardless of wifi_timeout. A plug
+  # with saved credentials never falls back to Improv during an outage: wifi's 15min
+  # reboot_timeout restarts it long before this, and the countdown starts again at boot.
+  # That way nobody nearby can provision it onto their own network during an outage
+  # (e.g. by jamming WiFi). To move the plug to another network, factory reset it.
+  wifi_timeout: 30d
   on_state:
     - lambda: |-
         const bool was_awaiting = id(improv_awaiting_authorization);
