@@ -76,8 +76,57 @@ wifi:
   on_connect:
     - lambda: id(init_in_progress) = false;
     - script.execute: control_leds
+    # Fallback in case Improv doesn't report stopping; only clear the flag if it really stopped
+    - delay: 5s
+    - lambda: if (!id(improv_component).is_active()) id(improv_ble_in_progress) = false;
+    - script.execute: control_leds
   on_disconnect:
     - script.execute: control_leds
+
+# Improv BLE: provision WiFi credentials over Bluetooth (e.g. from the Home Assistant
+# app), authorized by pressing the center button. Also used to re-onboard after a
+# factory reset, and lets the ssid-less wifi block above validate.
+esp32_ble:
+  name: rowi2-plug
+
+esp32_improv:
+  id: improv_component
+  authorizer: improv_authorizer
+  # On a provisioned device, only start Improv after a longer WiFi outage, so e.g. a
+  # router reboot doesn't trigger it. Without saved credentials (e.g. after a factory
+  # reset) it starts right away at boot regardless. wifi's 15min reboot_timeout leaves
+  # a ~10min window to re-provision (e.g. after moving the plug to another network).
+  wifi_timeout: 5min
+  on_state:
+    - lambda: |-
+        id(improv_awaiting_authorization) = (state == improv::STATE_AWAITING_AUTHORIZATION);
+        // Authorized by a press that started before Improv was awaiting authorization:
+        // that press must not toggle the relay either.
+        if (state == improv::STATE_AUTHORIZED && id(center_button).state) {
+          id(improv_authorizing_press) = true;
+        }
+  on_start:
+    - lambda: id(improv_ble_in_progress) = true;
+    - script.execute: control_leds
+  on_provisioned:
+    - lambda: |-
+        id(improv_ble_in_progress) = false;
+        id(improv_awaiting_authorization) = false;
+    - script.execute: control_leds
+  on_stop:
+    - lambda: |-
+        id(improv_ble_in_progress) = false;
+        id(improv_awaiting_authorization) = false;
+    - script.execute: control_leds
+
+binary_sensor:
+  # Improv authorizer: the center button, but only while Improv is running. Improv
+  # remembers authorizer presses even while stopped, so otherwise a relay toggle made
+  # shortly before Improv starts (e.g. during a WiFi outage) would authorize it.
+  - platform: template
+    id: improv_authorizer
+    internal: true
+    lambda: return id(center_button).state && id(improv_component).is_active();
 
 globals:
   # Global initialization variable. Initialized to true and set to false once everything is connected. Only used to have a smooth "plugging" experience
